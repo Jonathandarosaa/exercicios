@@ -1,92 +1,68 @@
 def valida_respostas(mensagem, validas):
-   resposta = input(mensagem).upper()
-   while resposta not in validas:
-       print("Resposta inválida!")
-       resposta = input(mensagem).upper()
-   return resposta  
+    resposta = input(mensagem).upper()
+    while resposta not in validas:
+        print("Resposta inválida!")
+        resposta = input(mensagem).upper()
+    return resposta
 
-def calcular_percentual(categoria, indice):
+def contar_frequencia(categoria, indice, respostas):
     quant = 0
-    quant_ganhar = 0
-
     for resposta in respostas:
         if resposta[indice] == categoria:
             quant += 1
-            if resposta[3] == 'S':
-                quant_ganhar += 1
-    if quant == 0:
+    return quant
+
+def obter_mais_utilizado(categorias, indice, respostas):
+    mais_usado = None
+    max_contagem = -1
+    
+    for cat in categorias:
+        qtd = contar_frequencia(cat, indice, respostas)
+        if qtd > max_contagem:
+            max_contagem = qtd
+            mais_usado = cat
+            
+    return mais_usado
+
+def calcular_diferenca_porcentual_periodos(periodos, respostas):
+    total = len(respostas)
+    if total == 0:
         return 0
-    return (quant_ganhar / quant) * 100
 
-def imprimir_resultado(categoria, indice, msg):
-    print(f'{msg} {categoria}: ')
-    percent = calcular_percentual(categoria, indice)
-    print(f'Ganhar {percent}%')
-    print(f'Perder {100 - percent}%')
+    contagens = [contar_frequencia(p, 1, respostas) for p in periodos]
+    mais_usado = max(contagens)
+    menos_usado = min(contagens)
 
+    return ((mais_usado - menos_usado) / total) * 100
 
 coletando = True
 respostas = []
 
-while (coletando == True):
-    print("Responda as perguntas a seguir: ")
-    geracao = valida_respostas("Informe a geração (X,Y,Z): ", ['X', 'Y', 'Z'])
-    sexo = valida_respostas("Informe o sexo (M, F): ", ['M', 'F'])
-    pratica = valida_respostas("Pratico/Praticou futebol? (S/N): ", ['S', 'N'])    
-    ganhar = valida_respostas("Brasil vai ganhar a copa? (S/N): ", ['S', 'N'])
+while coletando:
+    print("\nResponda às perguntas a seguir:")
+    elevador = valida_respostas("Informe o elevador mais utilizado (A, B, C): ", ['A', 'B', 'C'])
+    periodo = valida_respostas("Informe o período de utilização (M, V, N): ", ['M', 'V', 'N'])
 
-    respostas.append([geracao, sexo, pratica, ganhar])
+    respostas.append([elevador, periodo])
 
-    coletando = valida_respostas("Deseja continuar (S/N)", ['S', 'N']) == "S"
+    coletando = valida_respostas("Deseja continuar? (S/N): ", ['S', 'N']) == "S"
 
-imprimir_resultado("X", 0, "Geração")
-imprimir_resultado("Y", 0, "Geração")
-imprimir_resultado("Z", 0, "Geração")
+if respostas:
+    elevadores = ['A', 'B', 'C']
+    periodos = ['M', 'V', 'N']
 
-imprimir_resultado("M", 1, "Sexo")
-imprimir_resultado("F", 1, "Sexo")
+    # A. Qual o elevador mais utilizado
+    elevador_mais_usado = obter_mais_utilizado(elevadores, 0, respostas)
+    
+    # B. Qual o período mais utilizado de todos
+    periodo_mais_usado = obter_mais_utilizado(periodos, 1, respostas)
+    
+    # C. Qual a diferença porcentual entre o período mais usado e o menos usado
+    dif_porcentual = calcular_diferenca_porcentual_periodos(periodos, respostas)
 
-imprimir_resultado("S", 2, "Pratica/Praticou futebol")
-imprimir_resultado("N", 2, "Pratica/Praticou futebol")
-
-'''
-quant_geracao_x = 0
-quant_geracao_x_ganhar = 0
-quant_geracao_y = 0
-quant_geracao_y_ganhar = 0
-quant_geracao_z = 0
-quant_geracao_z_ganhar = 0
-
-for resposta in respostas:
-    if resposta[0] == 'X':
-        quant_geracao_x += 1
-        if resposta[3] == 'S':
-            quant_geracao_x_ganhar += 1
-    if resposta[0] == 'Y':
-        quant_geracao_y += 1
-        if resposta[3] == 'S':
-            quant_geracao_y_ganhar += 1
-    if resposta[0] == 'Z':
-        quant_geracao_z += 1
-        if resposta[3] == 'S':
-            quant_geracao_z_ganhar += 1
-
-
-print("X: " + str(quant_geracao_x))
-print("Y: " + str(quant_geracao_y))
-print("Z: " + str(quant_geracao_z))
-
-print("Geração X: ")
-
-percent = (quant_geracao_x_ganhar / quant_geracao_x) * 100
-print(f'Ganhar {percent}')
-print(f'Perder {100 - percent}')
-
-print("Geração Y: ")
-print("Ganhar")
-print("Perder")
-
-print("Geração Z: ")
-print("Ganhar")
-print("Perder")
-'''
+    print("\n--- RESULTADOS DA PESQUISA ---")
+    print(f"A. Elevador mais utilizado: {elevador_mais_usado}")
+    print(f"B. Período mais utilizado: {periodo_mais_usado}")
+    print(f"C. Diferença porcentual entre o período mais usado e o menos usado: {dif_porcentual:.2f}%")
+else:
+    print("Nenhum dado foi registrado.")
